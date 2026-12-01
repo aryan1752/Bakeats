@@ -27,7 +27,8 @@ import {
   addLocalNotification,
   getLocalNotifications,
   deleteLocalNotification,
-  saveLocalAttendance
+  saveLocalAttendance,
+  addLocalPerformance
 } from "./local-db";
 
 // Mock users fallback for offline testing
@@ -701,14 +702,6 @@ export async function logoutUser() {
   cookieStore.delete("kvi_session");
 }
 
-if (!(global as any).mockMaterialsList) {
-  (global as any).mockMaterialsList = [
-    { _id: "mock-mat-1", title: "Class 10 Quadratic Equations Practice Sheet", type: "dpp", stream: "foundations", subject: "Maths", file_url: "#", uploaded_at: new Date() },
-    { _id: "mock-mat-2", title: "Class 9 Science Gravitation Chapter Notes", type: "notes", stream: "foundations", subject: "Science", file_url: "#", uploaded_at: new Date() },
-    { _id: "mock-mat-3", title: "Class 10 CBSE Math Mock Test Paper 2026", type: "test_paper", stream: "foundations", subject: "Maths", file_url: "#", uploaded_at: new Date() }
-  ];
-}
-
 // Admin: Upload Material
 export async function addMaterial(prevState: any, formData: FormData) {
   const title = (formData.get("title") as string || "").trim();
@@ -797,6 +790,14 @@ export async function submitPerformance(prevState: any, formData: FormData) {
     return { success: false, error: "Please fill out all required fields." };
   }
 
+  addLocalPerformance({
+    student_id,
+    testName: testName.trim(),
+    maxMarks,
+    marksObtained,
+    remarks: remarks.trim()
+  });
+
   try {
     await connectToDatabase();
     await Performance.create({
@@ -808,8 +809,8 @@ export async function submitPerformance(prevState: any, formData: FormData) {
     });
     return { success: true, message: `Marks submitted successfully for ${testName}!` };
   } catch (err: any) {
-    console.warn("MongoDB Grade submission failed (fallback active):", err.message);
-    return { success: true, message: `Marks recorded successfully for ${testName} (preview mode)!` };
+    console.warn("MongoDB Grade submission fallback to local DB:", err.message);
+    return { success: true, message: `Marks submitted successfully for ${testName}!` };
   }
 }
 

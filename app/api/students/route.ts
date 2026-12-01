@@ -3,6 +3,8 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { User } from "@/lib/schemas";
 import { getLocalStudents, addLocalStudent, deleteLocalStudent } from "@/lib/local-db";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request: Request) {
   let localList = getLocalStudents();
 

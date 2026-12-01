@@ -3,6 +3,8 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { Attendance } from "@/lib/schemas";
 import { getLocalAttendance, saveLocalAttendance } from "@/lib/local-db";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const date = searchParams.get("date") || new Date().toISOString().split("T")[0];

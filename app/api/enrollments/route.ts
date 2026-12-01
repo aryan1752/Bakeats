@@ -3,6 +3,8 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { Enrollment } from "@/lib/schemas";
 import { getLocalEnrollments, updateLocalEnrollmentStatus, addLocalEnrollment } from "@/lib/local-db";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   let list = getLocalEnrollments();
   try {

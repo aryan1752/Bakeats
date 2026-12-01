@@ -169,7 +169,7 @@ export default function AdminDashboardClient({
 
   const fetchAdminBroadcasts = async () => {
     try {
-      const res = await fetch("/api/notifications");
+      const res = await fetch("/api/notifications", { cache: "no-store" });
       const data = await res.json();
       if (data && data.success && Array.isArray(data.notifications)) {
         setBroadcastList(data.notifications);
@@ -182,7 +182,7 @@ export default function AdminDashboardClient({
   const fetchAdminMaterials = async () => {
     setIsFetchingMaterials(true);
     try {
-      const res = await fetch("/api/materials");
+      const res = await fetch("/api/materials", { cache: "no-store" });
       const data = await res.json();
       if (data && data.success && Array.isArray(data.materials)) {
         setMaterialsList(data.materials);
@@ -207,13 +207,11 @@ export default function AdminDashboardClient({
 
   const fetchAdminStudents = async () => {
     try {
-      const res = await fetch("/api/students");
+      const res = await fetch("/api/students", { cache: "no-store" });
       const data = await res.json();
       if (data && data.success && Array.isArray(data.students)) {
-        if (data.students.length > 0) {
-          setStudentsList(data.students);
-          try { localStorage.setItem("kvi_students_cache", JSON.stringify(data.students)); } catch (e) {}
-        }
+        setStudentsList(data.students);
+        try { localStorage.setItem("kvi_students_cache", JSON.stringify(data.students)); } catch (e) {}
       }
     } catch (err) {
       console.warn("Failed to fetch students from API:", err);
@@ -223,7 +221,7 @@ export default function AdminDashboardClient({
   const fetchAttendance = async () => {
     try {
       const today = new Date().toISOString().split("T")[0];
-      const res = await fetch(`/api/attendance?date=${today}&stream=${activeTab}`);
+      const res = await fetch(`/api/attendance?date=${today}&stream=${activeTab}`, { cache: "no-store" });
       const data = await res.json();
       if (data && data.success && data.records && Object.keys(data.records).length > 0) {
         setMarkedRecords(prev => ({ ...prev, ...data.records }));
@@ -235,7 +233,7 @@ export default function AdminDashboardClient({
 
   const fetchFees = async () => {
     try {
-      const res = await fetch(`/api/fees?stream=${activeTab}`);
+      const res = await fetch(`/api/fees?stream=${activeTab}`, { cache: "no-store" });
       const data = await res.json();
       if (data && data.success && data.records && Object.keys(data.records).length > 0) {
         setFeeRecords(prev => ({ ...prev, ...data.records }));

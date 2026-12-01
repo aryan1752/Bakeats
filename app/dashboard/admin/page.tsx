@@ -12,6 +12,8 @@ import {
 } from "@/lib/local-db";
 import AdminDashboardClient from "./AdminDashboardClient";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminDashboard() {
   const cookieStore = await cookies();
   const sessionCookie = cookieStore.get("kvi_session")?.value;

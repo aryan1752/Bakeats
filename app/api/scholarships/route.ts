@@ -3,6 +3,8 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { Scholarship } from "@/lib/schemas";
 import { getLocalScholarships, updateLocalScholarshipStatus, addLocalScholarship } from "@/lib/local-db";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   let list = getLocalScholarships();
   try {

@@ -1,8 +1,11 @@
 import fs from "fs";
+import os from "os";
 import path from "path";
 
-const DATA_DIR = path.join(process.cwd(), "data");
-const DB_FILE = path.join(DATA_DIR, "kvi_database.json");
+const PRIMARY_DATA_DIR = path.join(process.cwd(), "data");
+const PRIMARY_DB_FILE = path.join(PRIMARY_DATA_DIR, "kvi_database.json");
+const TMP_DATA_DIR = path.join(os.tmpdir(), "kvi_data");
+const TMP_DB_FILE = path.join(TMP_DATA_DIR, "kvi_database.json");
 
 export interface LocalDBData {
   students: any[];
@@ -13,226 +16,126 @@ export interface LocalDBData {
   notifications: any[];
   attendance: { [date: string]: { [studentId: string]: string } };
   fees: { [studentId: string]: { status: "paid" | "pending" | "overdue"; amount?: string; updatedAt?: string; stream?: string } };
+  performance: any[];
 }
 
-const INITIAL_DATA: LocalDBData = {
-  students: [
-    {
-      _id: "student_init_1",
-      id: "student_init_1",
-      name: "Aman Verma",
-      email: "aman.verma@gmail.com",
-      phone: "9811223344",
-      parentPhone: "9811223344",
-      address: "Hari Nagar, Jaitpur, Delhi",
-      grade: "Class 10th",
-      stream: "foundations",
-      role: "student"
-    },
-    {
-      _id: "student_init_2",
-      id: "student_init_2",
-      name: "Riya Sen",
-      email: "riya.sen@gmail.com",
-      phone: "9877665544",
-      parentPhone: "9877665544",
-      address: "Badarpur, New Delhi",
-      grade: "Class 9th",
-      stream: "foundations",
-      role: "student"
-    },
-    {
-      _id: "student_init_3",
-      id: "student_init_3",
-      name: "Piyush Sharma",
-      email: "piyush.sharma@gmail.com",
-      phone: "9812345678",
-      parentPhone: "9812345678",
-      address: "Jaitpur Part-2, Delhi",
-      grade: "Class 12th",
-      stream: "science",
-      role: "student"
-    },
-    {
-      _id: "student_init_4",
-      id: "student_init_4",
-      name: "Sneha Rajput",
-      email: "sneha.rajput@gmail.com",
-      phone: "9898765432",
-      parentPhone: "9898765432",
-      address: "Molarband, Badarpur, Delhi",
-      grade: "Class 11th",
-      stream: "science",
-      role: "student"
-    },
-    {
-      _id: "student_init_5",
-      id: "student_init_5",
-      name: "Abhishek Kumar",
-      email: "abhishek.k@gmail.com",
-      phone: "9876501234",
-      parentPhone: "9876501234",
-      address: "Hari Nagar, Delhi",
-      grade: "Class 12th",
-      stream: "commerce",
-      role: "student"
-    },
-    {
-      _id: "student_init_6",
-      id: "student_init_6",
-      name: "Shruti Gupta",
-      email: "shruti.gupta@gmail.com",
-      phone: "9811002233",
-      parentPhone: "9811002233",
-      address: "Tajpur, Badarpur, Delhi",
-      grade: "Class 11th",
-      stream: "commerce",
-      role: "student"
-    },
-    {
-      _id: "student_init_7",
-      id: "student_init_7",
-      name: "Karan Malhotra",
-      email: "karan.m@gmail.com",
-      phone: "9822334455",
-      parentPhone: "9822334455",
-      address: "Meethapur, Badarpur, Delhi",
-      grade: "Class 12th",
-      stream: "arts",
-      role: "student"
-    },
-    {
-      _id: "student_init_8",
-      id: "student_init_8",
-      name: "Kavita Joshi",
-      email: "kavita.j@gmail.com",
-      phone: "9833445566",
-      parentPhone: "9833445566",
-      address: "Jaitpur Extension, Delhi",
-      grade: "Class 11th",
-      stream: "arts",
-      role: "student"
-    }
-  ],
-  contacts: [
-    {
-      _id: "contact_init_1",
-      name: "Rajesh Sharma",
-      email: "rajesh@gmail.com",
-      message: "Kindly share the morning batch fee schedule for class 9 foundational course.",
-      created_at: new Date().toISOString()
-    }
-  ],
-  scholarships: [
-    {
-      _id: "sch_init_1",
-      student_name: "Priya Singh",
-      email: "priya@gmail.com",
-      phone: "9876543210",
-      grade: "Class 10",
-      score: 92,
-      status: "approved",
-      age: 15,
-      academic_achievements: "School topper in 9th grade Science olympiad.",
-      why_join: "Want strong conceptual base for 10th boards.",
-      preferred_stream: "foundations",
-      created_at: new Date().toISOString()
-    }
-  ],
-  enrollments: [
-    {
-      _id: "enr_init_1",
-      student_name: "Aakash Malhotra",
-      phone: "9811223344",
-      email: "aakash@gmail.com",
-      stream: "Class 11-12th Science",
-      school_or_city: "DPS Mathura Road / Delhi",
-      status: "pending",
-      created_at: new Date().toISOString()
-    },
-    {
-      _id: "enr_init_2",
-      student_name: "Sneha Kapoor",
-      phone: "9877665544",
-      email: "sneha@gmail.com",
-      stream: "Class 9-10th Foundations",
-      school_or_city: "KV Andrews Ganj / Delhi",
-      status: "contacted",
-      created_at: new Date().toISOString()
-    }
-  ],
-  materials: [
-    {
-      _id: "mock-mat-1",
-      title: "Class 10 Quadratic Equations Practice Sheet",
-      type: "dpp",
-      stream: "foundations",
-      subject: "Maths",
-      file_url: "#",
-      uploaded_at: new Date().toISOString()
-    },
-    {
-      _id: "mock-mat-2",
-      title: "Class 9 Science Gravitation Chapter Notes",
-      type: "notes",
-      stream: "foundations",
-      subject: "Science",
-      file_url: "#",
-      uploaded_at: new Date().toISOString()
-    },
-    {
-      _id: "mock-mat-3",
-      title: "Class 10 CBSE Math Mock Test Paper 2026",
-      type: "test_paper",
-      stream: "foundations",
-      subject: "Maths",
-      file_url: "#",
-      uploaded_at: new Date().toISOString()
-    }
-  ],
-  notifications: [],
-  attendance: {},
-  fees: {}
-};
+function createEmptyDB(): LocalDBData {
+  return {
+    students: [],
+    contacts: [],
+    scholarships: [],
+    enrollments: [],
+    materials: [],
+    notifications: [],
+    attendance: {},
+    fees: {},
+    performance: []
+  };
+}
 
-function ensureDataFile(): LocalDBData {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
-  }
+function normalizeDB(parsed: any): LocalDBData {
+  return {
+    students: Array.isArray(parsed?.students) ? parsed.students : [],
+    contacts: Array.isArray(parsed?.contacts) ? parsed.contacts : [],
+    scholarships: Array.isArray(parsed?.scholarships) ? parsed.scholarships : [],
+    enrollments: Array.isArray(parsed?.enrollments) ? parsed.enrollments : [],
+    materials: Array.isArray(parsed?.materials) ? parsed.materials : [],
+    notifications: Array.isArray(parsed?.notifications) ? parsed.notifications : [],
+    attendance: typeof parsed?.attendance === "object" && parsed?.attendance !== null ? parsed.attendance : {},
+    fees: typeof parsed?.fees === "object" && parsed?.fees !== null ? parsed.fees : {},
+    performance: Array.isArray(parsed?.performance) ? parsed.performance : []
+  };
+}
 
-  if (!fs.existsSync(DB_FILE)) {
-    fs.writeFileSync(DB_FILE, JSON.stringify(INITIAL_DATA, null, 2), "utf8");
-    return INITIAL_DATA;
-  }
+function resolveDbPaths(): { dir: string; file: string } {
+  const cached = (global as any).__kvi_db_paths;
+  if (cached) return cached;
 
   try {
-    const raw = fs.readFileSync(DB_FILE, "utf8");
-    const parsed = JSON.parse(raw);
-    return {
-      students: Array.isArray(parsed.students) ? parsed.students : INITIAL_DATA.students,
-      contacts: Array.isArray(parsed.contacts) ? parsed.contacts : INITIAL_DATA.contacts,
-      scholarships: Array.isArray(parsed.scholarships) ? parsed.scholarships : INITIAL_DATA.scholarships,
-      enrollments: Array.isArray(parsed.enrollments) ? parsed.enrollments : INITIAL_DATA.enrollments,
-      materials: Array.isArray(parsed.materials) ? parsed.materials : INITIAL_DATA.materials,
-      notifications: Array.isArray(parsed.notifications) ? parsed.notifications : INITIAL_DATA.notifications,
-      attendance: typeof parsed.attendance === "object" && parsed.attendance !== null ? parsed.attendance : {},
-      fees: typeof parsed.fees === "object" && parsed.fees !== null ? parsed.fees : {}
-    };
+    if (!fs.existsSync(PRIMARY_DATA_DIR)) {
+      fs.mkdirSync(PRIMARY_DATA_DIR, { recursive: true });
+    }
+    fs.accessSync(PRIMARY_DATA_DIR, fs.constants.W_OK);
+    const resolved = { dir: PRIMARY_DATA_DIR, file: PRIMARY_DB_FILE };
+    (global as any).__kvi_db_paths = resolved;
+    return resolved;
+  } catch {
+    try {
+      if (!fs.existsSync(TMP_DATA_DIR)) {
+        fs.mkdirSync(TMP_DATA_DIR, { recursive: true });
+      }
+    } catch {
+      // ignore
+    }
+    const resolved = { dir: TMP_DATA_DIR, file: TMP_DB_FILE };
+    (global as any).__kvi_db_paths = resolved;
+    return resolved;
+  }
+}
+
+function ensureDataFile(): LocalDBData {
+  const { dir, file } = resolveDbPaths();
+
+  try {
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+
+    if (!fs.existsSync(file)) {
+      if ((global as any).__kvi_local_db) {
+        const memData = normalizeDB((global as any).__kvi_local_db);
+        fs.writeFileSync(file, JSON.stringify(memData, null, 2), "utf8");
+        return memData;
+      }
+      if (file === TMP_DB_FILE && fs.existsSync(PRIMARY_DB_FILE)) {
+        const seedRaw = fs.readFileSync(PRIMARY_DB_FILE, "utf8");
+        const seedParsed = normalizeDB(JSON.parse(seedRaw));
+        fs.writeFileSync(file, JSON.stringify(seedParsed, null, 2), "utf8");
+        (global as any).__kvi_local_db = seedParsed;
+        return seedParsed;
+      }
+      const empty = createEmptyDB();
+      fs.writeFileSync(file, JSON.stringify(empty, null, 2), "utf8");
+      (global as any).__kvi_local_db = empty;
+      return empty;
+    }
+
+    const raw = fs.readFileSync(file, "utf8");
+    const normalized = normalizeDB(JSON.parse(raw));
+    (global as any).__kvi_local_db = normalized;
+    return normalized;
   } catch (err) {
-    console.warn("Failed reading DB file, recreating with initial data:", err);
-    fs.writeFileSync(DB_FILE, JSON.stringify(INITIAL_DATA, null, 2), "utf8");
-    return INITIAL_DATA;
+    console.warn("Failed reading DB file, using in-memory fallback:", err);
+    if ((global as any).__kvi_local_db) {
+      return normalizeDB((global as any).__kvi_local_db);
+    }
+    const empty = createEmptyDB();
+    (global as any).__kvi_local_db = empty;
+    return empty;
   }
 }
 
 function writeDataFile(data: LocalDBData): void {
+  const normalized = normalizeDB(data);
+  (global as any).__kvi_local_db = normalized;
+
+  const { dir, file } = resolveDbPaths();
   try {
-    if (!fs.existsSync(DATA_DIR)) {
-      fs.mkdirSync(DATA_DIR, { recursive: true });
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
     }
-    fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), "utf8");
+    fs.writeFileSync(file, JSON.stringify(normalized, null, 2), "utf8");
   } catch (err) {
-    console.error("Error writing to local database file:", err);
+    // Fallback to tmp if primary became read-only
+    try {
+      if (!fs.existsSync(TMP_DATA_DIR)) {
+        fs.mkdirSync(TMP_DATA_DIR, { recursive: true });
+      }
+      fs.writeFileSync(TMP_DB_FILE, JSON.stringify(normalized, null, 2), "utf8");
+      (global as any).__kvi_db_paths = { dir: TMP_DATA_DIR, file: TMP_DB_FILE };
+    } catch (tmpErr) {
+      console.error("Error writing to local database file:", err, tmpErr);
+    }
   }
 }
 
@@ -449,4 +352,25 @@ export function deleteLocalNotification(id: string): boolean {
   db.notifications = db.notifications.filter(n => String(n._id) !== String(id) && String(n.id) !== String(id));
   writeDataFile(db);
   return db.notifications.length < prevCount;
+}
+
+// ── Performance / Test Marks API ──
+export function getLocalPerformance(studentId?: string): any[] {
+  const db = ensureDataFile();
+  if (!studentId) return db.performance;
+  return db.performance.filter(p => String(p.student_id) === String(studentId));
+}
+
+export function addLocalPerformance(record: any): any {
+  const db = ensureDataFile();
+  const id = record._id || `perf_${Date.now()}`;
+  const item = {
+    ...record,
+    _id: id,
+    id,
+    created_at: record.created_at || new Date().toISOString()
+  };
+  db.performance.unshift(item);
+  writeDataFile(db);
+  return item;
 }

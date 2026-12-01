@@ -5,6 +5,8 @@ import { getLocalMaterials, addLocalMaterial, deleteLocalMaterial } from "@/lib/
 import fs from "fs";
 import path from "path";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const stream = searchParams.get("stream") || undefined;
@@ -48,6 +50,8 @@ export async function POST(request: Request) {
 
     // Handle physical file upload if a File was attached
     if (file && typeof file === "object" && file.size > 0) {
+      const bytes = await file.arrayBuffer();
+      const buffer = Buffer.from(bytes);
       try {
         const uploadDir = path.join(process.cwd(), "public", "uploads", "materials");
         if (!fs.existsSync(uploadDir)) {
@@ -58,13 +62,14 @@ export async function POST(request: Request) {
         const filename = `${Date.now()}_${safeName}`;
         const filePath = path.join(uploadDir, filename);
 
-        const bytes = await file.arrayBuffer();
-        const buffer = Buffer.from(bytes);
         fs.writeFileSync(filePath, buffer);
-
         fileUrl = `/uploads/materials/${filename}`;
       } catch (fileErr: any) {
-        console.warn("File write to disk failed:", fileErr);
+        console.warn("File write to disk failed, falling back to data URL:", fileErr?.message || fileErr);
+        const mimeType = file.type || "application/pdf";
+        if (buffer.length <= 4 * 1024 * 1024) {
+          fileUrl = `data:${mimeType};base64,${buffer.toString("base64")}`;
+        }
       }
     }
 

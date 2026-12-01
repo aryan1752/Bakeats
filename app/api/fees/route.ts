@@ -3,6 +3,8 @@ import { connectToDatabase } from "@/lib/mongodb";
 import { Fee } from "@/lib/schemas";
 import { getLocalFees, saveLocalFees } from "@/lib/local-db";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const stream = searchParams.get("stream") || undefined;
